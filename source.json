@@ -14,7 +14,8 @@
   "bannerUrl": "banner.png",
   "githubRepos": [
     "nyakowint/blendshape-searcher-inline",
-    "nyakowint/skinnedmesh-inspector"
+    "nyakowint/skinnedmesh-inspector",
+    "nyakowint/delete-dialog-fix"
   ],
   "packages": []
 }
