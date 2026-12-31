@@ -4,12 +4,13 @@ import Icon from "./Icon.astro";
 
 interface Props {
   id: string;
+  labelledBy: string;
 }
 ---
 
-<dialog id={Astro.props.id} closedby="any">
-  <div class="col ps-4 pe-4 pb-4">
-    <div class="row align-items-center justify-content-between mt-3 mb-4">
+<dialog id={Astro.props.id} closedby="any" aria-labelledby={Astro.props.labelledBy}>
+  <div>
+    <div class="row">
       <slot name="header" />
       <form method="dialog">
         <Button type="submit" appearance="stealth" aria-label="Close">

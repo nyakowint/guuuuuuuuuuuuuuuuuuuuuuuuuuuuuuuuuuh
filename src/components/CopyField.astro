@@ -7,8 +7,10 @@ interface Props {
 }
 ---
 
-<input class="textField vccUrlField" readonly value={Astro.props.value} />
-<Button class="ms-2 copyButton">
+<label class="urlLabel">Repository URL
+  <input class="textField vccUrlField" readonly value={Astro.props.value} />
+</label>
+<Button class="copyButton">
   <Icon name="copy" />
-  Copy
+  <span aria-live="polite">Copy</span>
 </Button>

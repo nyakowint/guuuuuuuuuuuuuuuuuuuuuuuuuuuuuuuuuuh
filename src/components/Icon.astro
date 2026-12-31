@@ -18,6 +18,6 @@ interface Props {
 const { name, ...attrs } = Astro.props;
 ---
 
-<svg {...attrs} width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
+<svg {...attrs} aria-hidden="true" width="20" height="20" viewBox="0 0 20 20" xmlns="http://www.w3.org/2000/svg">
   <path d={paths[name]} />
 </svg>

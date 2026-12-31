@@ -18,6 +18,7 @@ interface Manifest {
 }
 
 export interface PackageInfo extends Manifest {
+  unityUrl?: string;
   type: "Avatar" | "World" | "Any";
 }
 
@@ -40,6 +41,8 @@ const githubHeaders: HeadersInit = process.env.GITHUB_TOKEN
   ? { Authorization: `Bearer ${process.env.GITHUB_TOKEN}` }
   : {};
 
+const unityDownloads = new Map<string, string>();
+
 async function releaseZipUrls(repo: string) {
   const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, { headers: githubHeaders });
   if (!res.ok) {
@@ -47,7 +50,14 @@ async function releaseZipUrls(repo: string) {
     return [];
   }
   const releases: Release[] = await res.json();
-  return releases.flatMap((r) => r.assets.filter((a) => a.name.endsWith(".zip")).map((a) => a.browser_download_url));
+  return releases.flatMap(({ assets }) => {
+    const zips = assets.filter(a => a.name.endsWith(".zip"));
+    for (const zip of zips) {
+      const unity = assets.find(a => a.name === zip.name.slice(0, -4) + ".unitypackage");
+      if (unity) unityDownloads.set(zip.browser_download_url, unity.browser_download_url);
+    }
+    return zips.map(a => a.browser_download_url);
+  });
 }
 
 async function loadManifest(url: string): Promise<Manifest | undefined> {
@@ -94,6 +104,6 @@ export async function loadPackages(): Promise<PackageInfo[]> {
   const { packages } = await loadRepoListing();
   return Object.values(packages).map(({ versions }) => {
     const latest = versions[semver.rsort(Object.keys(versions))[0]];
-    return { ...latest, type: packageType(latest.vpmDependencies) };
+    return { ...latest, unityUrl: unityDownloads.get(latest.url), type: packageType(latest.vpmDependencies) };
   });
 }

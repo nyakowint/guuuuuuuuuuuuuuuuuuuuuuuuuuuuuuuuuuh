@@ -1,4 +1,5 @@
 ---
+import "@fontsource-variable/nunito";
 import "../styles/global.css";
 import Button from "../components/Button.astro";
 import CopyField from "../components/CopyField.astro";
@@ -8,170 +9,88 @@ import PackageTable from "../components/PackageTable.astro";
 import { listingInfo, loadPackages } from "../lib/listing";
 
 const packages = await loadPackages();
-const { name, description, author, infoLink, bannerUrl, url } = listingInfo;
-const infoLinkText = infoLink?.text || "Learn More";
+const { name, author, infoLink, bannerUrl, url } = listingInfo;
+const featured = packages.filter(pkg => [
+  "cat.nyako.blendshape-searcher-inline",
+  "cat.nyako.skinned-mesh-inspector",
+].includes(pkg.name));
 ---
-
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{name}</title>
     <link rel="icon" href="/favicon.ico" />
   </head>
-
-  <body data-listing-url={url}>
-    <div class="col align-items-center content">
-      <div class="col mb-4 w-100 align-items-center">
-        {bannerUrl && <div class="bannerImage" style={`background-image: url(${bannerUrl})`} />}
-        <h1>{name}</h1>
-        {description && <div class="caption1 mb-2">{description}</div>}
-        <div class="caption1 mb-2" data-tooltip={author.email}>
-          Published by <a href={author.url} target="_blank">{author.name}</a>
-        </div>
-      </div>
-
-      <div class="mt-4 row align-items-center">
+  <body>
+    <div id="halftone" aria-hidden="true"></div>
+    <header>
+      <h1>{bannerUrl ? <img src={bannerUrl} alt={name} width="1280" height="256" fetchpriority="high" /> : name}</h1>
+      <p>Unity editor tools by <a href={author.url}>{author.name}</a></p>
+    </header>
+    <main>
+      <div class="install">
         <CopyField value={url} />
-        <Button appearance="accent" class="ms-2 addToVccButton">Add to ALCOM</Button>
-        <Button appearance="stealth" class="ms-2 listingHelpButton" aria-label="Help" data-tooltip="How to add a listing to your VCC">
-          <Icon name="help" />
-        </Button>
+        <a class="primary" href={`vcc://vpm/addRepo?url=${encodeURIComponent(url)}`}>Add to ALCOM</a>
+        <Button appearance="stealth" aria-label="Installation help" id="help"><Icon name="help" /></Button>
       </div>
-
-      <Dialog id="addListingToVccHelp">
-        <div slot="header" class="row align-items-center">
-          <Icon name="help" class="me-2" />
-          <h3 class="m-0">How to add this listing to your VCC</h3>
-        </div>
-        <p class="mb-1">To add this listing to your VCC (VRChat Creator Companion), do the following</p>
-        <ul class="mt-1 ps-5">
-          <li class="mb-2">Don't.</li>
-          <li class="mb-2">
-            Go download <a href="https://vrc-get.anatawa12.com/en/alcom/" target="_blank">ALCOM</a> instead (its so good)
-          </li>
-          <li class="mb-2">Click "Resources" then "Add Repository"</li>
-          <li class="mb-2">In the field that appears - paste the url displayed below</li>
-
-          <br>
-          <h5 class="m-0 mb-2">Listing URL</h5>
-          <div class="row align-items-center">
-            <CopyField value={url} />
-          </div>
-          <br>
-
-          <li class="mb-2">Click "Add Repository"</li>
-          <li class="mb-2">Check the repository info and click "Add Repository"</li>
-          <li class="mb-2">Go to any of your projects to see the packages from this listing.</li>
-          Or simply click the "Add to ALCOM" button! 
-        </ul>
-        
-        You might need to register the handler first, but then you can use it on any VCC Repo!
-
-        <div class="handlerBannerImage" style={`background-image: url("where-handler.png")`} />
-        <div class="caption1 mt-4">
-          You can read more about Package Listings <a href="https://vcc.docs.vrchat.com" target="_blank">on the VCC docs</a>
-        </div>
+      <Dialog id="instructions" labelledBy="helpTitle">
+        <h2 slot="header" id="helpTitle">Add the repository</h2>
+        <p>In <a href="https://vrc-get.anatawa12.com/en/alcom/">ALCOM</a>, open Resources and choose Add Repository. Paste this URL and confirm the repository details.</p>
+        <div class="install"><CopyField value={url} /></div>
+        <p>Open your project in ALCOM and select the package you want to install.</p>
+        <p>If the button doesn’t open ALCOM, register the VCC link handler in settings.</p>
+        <img src="/where-handler.png" alt="Location of the link handler setting in ALCOM" width="1103" height="504" />
       </Dialog>
-
-      <Dialog id="packageInfoModal">
-        <div slot="header" class="col">
-          <h3 class="m-0 mb-1" id="packageInfoName"></h3>
-          <div class="row">
-            <div class="caption1" id="packageInfoId"></div>
-            <div class="caption1 ms-2" id="packageInfoVersion"></div>
-          </div>
+      {featured.length > 0 && <section>
+        <h2>Featured packages</h2>
+        <div class="featured">
+          {featured.map(pkg => (
+            <article>
+              <svg class={pkg.name.endsWith("inline") ? "lens" : "mesh"} width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
+                {pkg.name.endsWith("inline") ? <>
+                  <path d="M40 40l15 15" stroke-width="10"/>
+                  <path d="M40 40l15 15" stroke="#bc95fc" stroke-width="5"/>
+                  <circle cx="26" cy="26" r="21" fill="#c2a8fa"/>
+                  <circle cx="26" cy="26" r="17" fill="#fffaff" stroke-width="1.5"/>
+                  <path d="M15 21h22M15 31h22"/>
+                  <g fill="#d6baff"><circle cx="22" cy="21" r="3.5"/><circle cx="31" cy="31" r="3.5"/></g>
+                </> : <>
+                  <path d="M32 5L56 20 51 46 32 58 12 46 7 20Z" fill="#b6dfcf"/>
+                  <path d="M7 20 32 5 56 20 32 32Z" fill="#f7ffef"/>
+                  <path d="M32 32 56 20 51 46 32 58Z" fill="#87c2b2"/>
+                  <path d="M32 5v27L12 46m20-14 19 14" stroke-width="1.75"/>
+                  {[ [32,5],[7,20],[56,20],[32,32],[12,46],[51,46],[32,58] ].map(([cx,cy]) => <circle cx={cx} cy={cy} r="3.2" fill="#fffbea"/>)}
+                </>}
+              </svg>
+              <div>
+                <h3>{pkg.displayName?.replace("nkcat // ", "") ?? pkg.name}</h3>
+                <small>v{pkg.version}</small>
+                <p>{pkg.description}</p>
+              </div>
+              <div class="actions">
+                {pkg.unityUrl && <a href={pkg.unityUrl}><Icon name="download" /> .unitypackage</a>}
+                <button type="button" class="vpm" data-name={pkg.displayName ?? pkg.name}>
+                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M8 2h2v6h6v2h-6v6H8v-6H2V8h6z"/></svg>
+                  Add via VPM
+                </button>
+              </div>
+            </article>
+          ))}
         </div>
-        <h5 class="m-0">Package Info</h5>
-        <p class="mb-4 mt-1" id="packageInfoDescription"></p>
-        <h5 class="m-0">Author</h5>
-        <p class="mb-4 mt-1">
-          <a target="_blank" id="packageInfoAuthor"></a>
-        </p>
-        <h5 class="m-0 mb-2">Dependencies</h5>
-        <ul class="mt-1 ps-5" id="packageInfoDependencies"></ul>
-        <div class="col">
-          <h5 class="m-0 mb-2">Keywords</h5>
-          <div class="mb-2 mt-1 row" id="packageInfoKeywords"></div>
-        </div>
-        <div class="col">
-          <h5 class="m-0">License</h5>
-          <a class="mb-4 mt-1" id="packageInfoLicense"></a>
-        </div>
-        <h5 class="m-0 mb-2">Listing URL</h5>
-        <div class="row align-items-center">
-          <CopyField value={url} />
-          <Button class="ms-2 listingHelpButton" aria-label="Help" data-tooltip="How to add a listing to your VCC">
-            <Icon name="help" />
-          </Button>
-        </div>
-        <div class="caption1 mt-4">
-          You can read more about Package Listings <a href="https://vcc.docs.vrchat.com" target="_blank">on the VCC docs</a>
-        </div>
+      </section>}
+      <Dialog id="vpm" labelledBy="selected">
+        <h2 slot="header" id="selected"></h2>
+        <p>Add nyako’s repository once, then open your project in ALCOM and select this package.</p>
+        <a class="primary" href={`vcc://vpm/addRepo?url=${encodeURIComponent(url)}`}>Add to ALCOM</a>
       </Dialog>
-
-      <div class="searchBlock">
-        <input id="searchInput" class="textField" type="search" placeholder="Search packages..." autofocus />
-      </div>
-
-      <div id="rowMoreMenu" popover>
-        <a id="rowMoreMenuDownload" target="_blank">
-          <Icon name="download" />
-          Download .ZIP
-        </a>
-      </div>
-
       <PackageTable packages={packages} />
-
-      {
-        infoLink?.url && (
-          <div class="caption1">
-            <a href={infoLink.url} target="_blank">{infoLinkText}</a>
-          </div>
-        )
-      }
-    </div>
-
-    <script is:inline type="application/json" id="packageData" set:html={JSON.stringify(packages).replaceAll("<", "\\u003c")} />
+    </main>
+    <footer><nav>
+      {infoLink && <a href={infoLink.url}>{infoLink.text}</a>}
+      <a href="https://vcc.docs.vrchat.com">VCC docs</a>
+    </nav></footer>
     <script src="../scripts/app.ts"></script>
   </body>
 </html>
-
-<style>
-  .handlerBannerImage {
-    aspect-ratio: 5 / 2;
-    border-radius: 6px;
-    width: 100%;
-    background-size: cover;
-    background-position: center;
-    background-repeat: no-repeat;
-    margin-bottom: 1rem;
-  }
-
-  #rowMoreMenu {
-    position: fixed;
-    inset: auto;
-    margin: 0;
-    padding: 0.25rem;
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    background: var(--surface-raised);
-    box-shadow: 0 4px 16px rgb(0 0 0 / 0.25);
-  }
-
-  #rowMoreMenu a {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.375rem 0.75rem;
-    border-radius: 4px;
-    font-size: 0.875rem;
-    text-decoration: none;
-    color: var(--fg);
-  }
-
-  #rowMoreMenu a:hover {
-    background: var(--fill-hover);
-  }
-</style>
