@@ -1,30 +1,196 @@
 ---
 import type { PackageInfo } from "../lib/listing";
-interface Props { packages: PackageInfo[] }
-const { packages } = Astro.props;
+import Icon from "./Icon.astro";
+interface Props {
+  packages: PackageInfo[];
+  addRepoUrl: string;
+}
+const { packages, addRepoUrl } = Astro.props;
 ---
+
 <section>
   <div class="catalog">
     <h2>All packages</h2>
-    <label>Search <input type="search" id="searchInput" placeholder="Package name or ID" /></label>
+    <label>
+      Search{" "}
+      <input type="search" id="searchInput" placeholder="Name, ID or tag" />
+    </label>
   </div>
-  {packages.map(pkg => (
-    <details data-package-name={pkg.displayName} data-package-id={pkg.name}>
-      <summary>{pkg.displayName ?? pkg.name} <small>v{pkg.version}</small></summary>
-      <p>{pkg.description}</p>
-      <p>{pkg.name} · {pkg.type} project · {pkg.license}</p>
-      {pkg.author && <p>By {pkg.author.url ? <a href={pkg.author.url}>{pkg.author.name}</a> : pkg.author.name}</p>}
-      {pkg.licensesUrl && <a href={pkg.licensesUrl}>License</a>}
-      {pkg.vpmDependencies && <p>Requires {Object.entries(pkg.vpmDependencies).map(([id, version]) => id + " " + version).join(", ")}</p>}
-      {pkg.keywords?.length && <p>{pkg.keywords.join(", ")}</p>}
-      <div class="actions">
-        <button class="vpm" data-name={pkg.displayName ?? pkg.name}>Add via VPM</button>
-        {pkg.unityUrl && <a href={pkg.unityUrl}>Download .unitypackage</a>}
-        <a href={pkg.url}>Download ZIP</a>
-      </div>
-    </details>
-  ))}
+  <ul class="packages">
+    {packages.map((pkg) => (
+      <li
+        class="package"
+        data-package-name={pkg.displayName}
+        data-package-id={pkg.name}
+        data-tags={pkg.keywords?.join(" ")}
+      >
+        <div>
+          <div class="title">
+            <h3>{pkg.displayName?.replace("nkcat // ", "") ?? pkg.name}</h3>
+            <span>v{pkg.version}</span>
+          </div>
+          <code>{pkg.name}</code>
+          {pkg.description && <p>{pkg.description}</p>}
+          {!!pkg.keywords?.length && (
+            <ul class="tags" aria-label="Tags">
+              {pkg.keywords.map((tag) => (
+                <li>{tag}</li>
+              ))}
+            </ul>
+          )}
+          <dl>
+            {pkg.author?.name && (
+              <div>
+                <dt>Author</dt>
+                <dd>
+                  {pkg.author.url ? (
+                    <a href={pkg.author.url}>{pkg.author.name}</a>
+                  ) : (
+                    pkg.author.name
+                  )}
+                </dd>
+              </div>
+            )}
+            <div>
+              <dt>Project</dt>
+              <dd>{pkg.type}</dd>
+            </div>
+            {(pkg.license || pkg.licensesUrl) && (
+              <div>
+                <dt>License</dt>
+                <dd>
+                  {pkg.licensesUrl ? (
+                    <a href={pkg.licensesUrl}>
+                      {pkg.license || "View license"}
+                    </a>
+                  ) : (
+                    pkg.license
+                  )}
+                </dd>
+              </div>
+            )}
+            {pkg.vpmDependencies &&
+              Object.entries(pkg.vpmDependencies).map(([id, version]) => (
+                <div>
+                  <dt>Requires</dt>
+                  <dd>
+                    {id} {version}
+                  </dd>
+                </div>
+              ))}
+          </dl>
+        </div>
+        <div class="actions">
+          <a href={addRepoUrl}>Add repository</a>
+          {pkg.unityUrl && (
+            <a href={pkg.unityUrl}>
+              <Icon name="download" /> .unitypackage
+            </a>
+          )}
+          <a class="zip" href={pkg.url}>
+            <Icon name="download" /> Download ZIP
+          </a>
+        </div>
+      </li>
+    ))}
+  </ul>
   <p id="empty" role="status" hidden={packages.length > 0}>
-    {packages.length ? "No matches. Try a shorter name or clear the search." : "No packages are available. Check GitHub for releases."}
+    {packages.length
+      ? "No matches. Try another name or tag, or clear the search."
+      : "No packages are available. Check GitHub for releases."}
   </p>
 </section>
+
+<style>
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  .packages:has(.package:not([hidden])) {
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 16px;
+  }
+  .package:not([hidden]) {
+    display: grid;
+    grid-template-columns: 1fr 11rem;
+    gap: 1.5rem;
+    padding: 1.5rem;
+  }
+  .package:not([hidden]) ~ .package {
+    border-top: 1px solid var(--line);
+  }
+  .title,
+  .tags,
+  dl {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+  }
+  .title {
+    gap: 0.3rem 0.75rem;
+  }
+  h3 {
+    font-size: 1.3rem;
+  }
+  .title span {
+    color: #d6c4ff;
+    font-weight: 850;
+  }
+  code,
+  dt {
+    color: #ceb9af;
+    font-size: 0.85rem;
+  }
+  p {
+    margin: 0.75rem 0;
+    color: var(--fg);
+  }
+  .tags {
+    gap: 0.4rem;
+  }
+  .tags li {
+    background: #514044;
+    color: #ffede2;
+    border-radius: 7px;
+    padding: 0.15rem 0.6rem;
+    font-size: 0.85rem;
+    font-weight: 750;
+  }
+  dl {
+    margin: 1rem 0 0;
+    gap: 0.5rem 1.75rem;
+  }
+  dd {
+    margin: 0;
+    font-weight: 750;
+    font-size: 0.94rem;
+  }
+  .actions {
+    align-self: center;
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .actions a:first-child {
+    background: #e6d9ff;
+    color: #31233e;
+  }
+  .actions .zip {
+    border-color: transparent;
+    color: #dfceff;
+  }
+  @media (max-width: 48rem) {
+    .package:not([hidden]) {
+      grid-template-columns: 1fr;
+      padding: 1rem;
+      gap: 1rem;
+    }
+    .actions {
+      flex-direction: row;
+    }
+    .actions a {
+      flex: 1 1 auto;
+    }
+  }
+</style>

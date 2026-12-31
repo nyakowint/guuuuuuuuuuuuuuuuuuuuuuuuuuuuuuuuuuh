@@ -10,87 +10,225 @@ import { listingInfo, loadPackages } from "../lib/listing";
 
 const packages = await loadPackages();
 const { name, author, infoLink, bannerUrl, url } = listingInfo;
-const featured = packages.filter(pkg => [
-  "cat.nyako.blendshape-searcher-inline",
-  "cat.nyako.skinned-mesh-inspector",
-].includes(pkg.name));
+const addRepoUrl = `vcc://vpm/addRepo?url=${encodeURIComponent(url)}`;
+const featured = packages.filter((pkg) =>
+    [
+        "cat.nyako.blendshape-searcher-inline",
+        "cat.nyako.skinned-mesh-inspector",
+    ].includes(pkg.name),
+);
 ---
+
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>{name}</title>
-    <link rel="icon" href="/favicon.ico" />
-  </head>
-  <body>
-    <div id="halftone" aria-hidden="true"></div>
-    <header>
-      <h1>{bannerUrl ? <img src={bannerUrl} alt={name} width="1280" height="256" fetchpriority="high" /> : name}</h1>
-      <p>Unity editor tools by <a href={author.url}>{author.name}</a></p>
-    </header>
-    <main>
-      <div class="install">
-        <CopyField value={url} />
-        <a class="primary" href={`vcc://vpm/addRepo?url=${encodeURIComponent(url)}`}>Add to ALCOM</a>
-        <Button appearance="stealth" aria-label="Installation help" id="help"><Icon name="help" /></Button>
-      </div>
-      <Dialog id="instructions" labelledBy="helpTitle">
-        <h2 slot="header" id="helpTitle">Add the repository</h2>
-        <p>In <a href="https://vrc-get.anatawa12.com/en/alcom/">ALCOM</a>, open Resources and choose Add Repository. Paste this URL and confirm the repository details.</p>
-        <div class="install"><CopyField value={url} /></div>
-        <p>Open your project in ALCOM and select the package you want to install.</p>
-        <p>If the button doesn’t open ALCOM, register the VCC link handler in settings.</p>
-        <img src="/where-handler.png" alt="Location of the link handler setting in ALCOM" width="1103" height="504" />
-      </Dialog>
-      {featured.length > 0 && <section>
-        <h2>Featured packages</h2>
-        <div class="featured">
-          {featured.map(pkg => (
-            <article>
-              <svg class={pkg.name.endsWith("inline") ? "lens" : "mesh"} width="96" height="96" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true">
-                {pkg.name.endsWith("inline") ? <>
-                  <path d="M40 40l15 15" stroke-width="10"/>
-                  <path d="M40 40l15 15" stroke="#bc95fc" stroke-width="5"/>
-                  <circle cx="26" cy="26" r="21" fill="#c2a8fa"/>
-                  <circle cx="26" cy="26" r="17" fill="#fffaff" stroke-width="1.5"/>
-                  <path d="M15 21h22M15 31h22"/>
-                  <g fill="#d6baff"><circle cx="22" cy="21" r="3.5"/><circle cx="31" cy="31" r="3.5"/></g>
-                </> : <>
-                  <path d="M32 5L56 20 51 46 32 58 12 46 7 20Z" fill="#b6dfcf"/>
-                  <path d="M7 20 32 5 56 20 32 32Z" fill="#f7ffef"/>
-                  <path d="M32 32 56 20 51 46 32 58Z" fill="#87c2b2"/>
-                  <path d="M32 5v27L12 46m20-14 19 14" stroke-width="1.75"/>
-                  {[ [32,5],[7,20],[56,20],[32,32],[12,46],[51,46],[32,58] ].map(([cx,cy]) => <circle cx={cx} cy={cy} r="3.2" fill="#fffbea"/>)}
-                </>}
-              </svg>
-              <div>
-                <h3>{pkg.displayName?.replace("nkcat // ", "") ?? pkg.name}</h3>
-                <small>v{pkg.version}</small>
-                <p>{pkg.description}</p>
-              </div>
-              <div class="actions">
-                {pkg.unityUrl && <a href={pkg.unityUrl}><Icon name="download" /> .unitypackage</a>}
-                <button type="button" class="vpm" data-name={pkg.displayName ?? pkg.name}>
-                  <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M8 2h2v6h6v2h-6v6H8v-6H2V8h6z"/></svg>
-                  Add via VPM
-                </button>
-              </div>
-            </article>
-          ))}
-        </div>
-      </section>}
-      <Dialog id="vpm" labelledBy="selected">
-        <h2 slot="header" id="selected"></h2>
-        <p>Add nyako’s repository once, then open your project in ALCOM and select this package.</p>
-        <a class="primary" href={`vcc://vpm/addRepo?url=${encodeURIComponent(url)}`}>Add to ALCOM</a>
-      </Dialog>
-      <PackageTable packages={packages} />
-    </main>
-    <footer><nav>
-      {infoLink && <a href={infoLink.url}>{infoLink.text}</a>}
-      <a href="https://vcc.docs.vrchat.com">VCC docs</a>
-    </nav></footer>
-    <script src="../scripts/app.ts"></script>
-  </body>
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1" />
+        <title>{name}</title>
+        <link rel="icon" href="/favicon.ico" />
+    </head>
+    <body>
+        <div id="halftone" aria-hidden="true"></div>
+        <header>
+            <h1>
+                {bannerUrl ? (
+                    <img
+                        src={bannerUrl}
+                        alt={name}
+                        width="1280"
+                        height="256"
+                        fetchpriority="high"
+                    />
+                ) : (
+                    name
+                )}
+            </h1>
+            <p>
+                Random unity tools/utils by{" "}
+                <a href={author.url}>{author.name}</a>
+            </p>
+        </header>
+        <main>
+            <div class="install">
+                <CopyField value={url} />
+                <a class="primary" href={addRepoUrl}>
+                    Add to ALCOM
+                </a>
+                <Button
+                    appearance="stealth"
+                    aria-label="Installation help"
+                    id="help"
+                >
+                    <Icon name="help" />
+                </Button>
+            </div>
+            <Dialog id="instructions" labelledBy="helpTitle">
+                <h2 slot="header" id="helpTitle">
+                    Add the repository
+                </h2>
+                <p>
+                    Inside{" "}
+                    <a href="https://vrc-get.anatawa12.com/en/alcom/">ALCOM</a>,
+                    open the Resources tab and Add Repository. Paste this URL
+                    and confirm!
+                </p>
+                <div class="install">
+                    <CopyField value={url} />
+                </div>
+                <p>
+                    Open your project in ALCOM and select the package you want
+                    to install.
+                </p>
+                <p>
+                    If the button doesn’t open ALCOM, register the VCC link
+                    handler in settings.
+                </p>
+                <img
+                    src="/where-handler.png"
+                    alt="Location of the link handler setting in ALCOM"
+                    width="1103"
+                    height="504"
+                />
+            </Dialog>
+            {featured.length > 0 && (
+                <section>
+                    <h2>Featured packages</h2>
+                    <div class="featured">
+                        {featured.map((pkg) => (
+                            <article>
+                                <svg
+                                    class={
+                                        pkg.name.endsWith("inline")
+                                            ? "lens"
+                                            : "mesh"
+                                    }
+                                    width="96"
+                                    height="96"
+                                    viewBox="0 0 64 64"
+                                    fill="none"
+                                    stroke="currentColor"
+                                    stroke-width="2.5"
+                                    stroke-linejoin="round"
+                                    stroke-linecap="round"
+                                    aria-hidden="true"
+                                >
+                                    {pkg.name.endsWith("inline") ? (
+                                        <>
+                                            <path
+                                                d="M40 40l15 15"
+                                                stroke-width="10"
+                                            />
+                                            <path
+                                                d="M40 40l15 15"
+                                                stroke="#bc95fc"
+                                                stroke-width="5"
+                                            />
+                                            <circle
+                                                cx="26"
+                                                cy="26"
+                                                r="21"
+                                                fill="#c2a8fa"
+                                            />
+                                            <circle
+                                                cx="26"
+                                                cy="26"
+                                                r="17"
+                                                fill="#fffaff"
+                                                stroke-width="1.5"
+                                            />
+                                            <path d="M15 21h22M15 31h22" />
+                                            <g fill="#d6baff">
+                                                <circle
+                                                    cx="22"
+                                                    cy="21"
+                                                    r="3.5"
+                                                />
+                                                <circle
+                                                    cx="31"
+                                                    cy="31"
+                                                    r="3.5"
+                                                />
+                                            </g>
+                                        </>
+                                    ) : (
+                                        <>
+                                            <path
+                                                d="M32 5L56 20 51 46 32 58 12 46 7 20Z"
+                                                fill="#b6dfcf"
+                                            />
+                                            <path
+                                                d="M7 20 32 5 56 20 32 32Z"
+                                                fill="#f7ffef"
+                                            />
+                                            <path
+                                                d="M32 32 56 20 51 46 32 58Z"
+                                                fill="#87c2b2"
+                                            />
+                                            <path
+                                                d="M32 5v27L12 46m20-14 19 14"
+                                                stroke-width="1.75"
+                                            />
+                                            {[
+                                                [32, 5],
+                                                [7, 20],
+                                                [56, 20],
+                                                [32, 32],
+                                                [12, 46],
+                                                [51, 46],
+                                                [32, 58],
+                                            ].map(([cx, cy]) => (
+                                                <circle
+                                                    cx={cx}
+                                                    cy={cy}
+                                                    r="3.2"
+                                                    fill="#fffbea"
+                                                />
+                                            ))}
+                                        </>
+                                    )}
+                                </svg>
+                                <div>
+                                    <h3>
+                                        {pkg.displayName?.replace(
+                                            "nkcat // ",
+                                            "",
+                                        ) ?? pkg.name}
+                                    </h3>
+                                    <small>v{pkg.version}</small>
+                                    <p>{pkg.description}</p>
+                                </div>
+                                <div class="actions">
+                                    {pkg.unityUrl && (
+                                        <a href={pkg.unityUrl}>
+                                            <Icon name="download" />{" "}
+                                            .unitypackage
+                                        </a>
+                                    )}
+                                    <a class="vpm" href={addRepoUrl}>
+                                        <svg
+                                            width="18"
+                                            height="18"
+                                            viewBox="0 0 18 18"
+                                            aria-hidden="true"
+                                        >
+                                            <path d="M8 2h2v6h6v2h-6v6H8v-6H2V8h6z" />
+                                        </svg>
+                                        Add repository
+                                    </a>
+                                </div>
+                            </article>
+                        ))}
+                    </div>
+                </section>
+            )}
+            <PackageTable packages={packages} addRepoUrl={addRepoUrl} />
+        </main>
+        <footer>
+            <nav>
+                {infoLink && <a href={infoLink.url}>{infoLink.text}</a>}
+                <a href="https://vrc-get.anatawa12.com/en/alcom/">Get ALCOM!</a>
+            </nav>
+        </footer>
+        <script src="../scripts/app.ts"></script>
+    </body>
 </html>

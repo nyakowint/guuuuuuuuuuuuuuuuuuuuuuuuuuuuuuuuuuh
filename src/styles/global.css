@@ -15,6 +15,8 @@
   color: var(--fg);
 }
 * { box-sizing: border-box; min-width: 0; }
+html { scrollbar-gutter: stable; }
+html:has(dialog:modal) { overflow: hidden; }
 body {
   width: min(62rem, 92%);
   margin: 2rem auto;
@@ -54,10 +56,10 @@ h3 { font-size: 1.45rem; }
 small { font-size: .875rem; color: var(--muted); white-space: nowrap; }
 p { color: var(--muted); margin: .25rem 0; }
 a { color: #cfbeff; text-underline-offset: .2em; }
-a[href], button, summary, label { cursor: pointer; }
+a[href], button, label { cursor: pointer; }
 button:disabled { cursor: not-allowed; opacity: .6; }
-:is(a,button,summary):hover { text-decoration: underline; }
-:is(a,button,summary):active { text-decoration: double underline; }
+:is(a,button):hover { text-decoration: underline; }
+:is(a,button):active { text-decoration: double underline; }
 :focus-visible { outline: 3px solid #dbcaff; outline-offset: 3px; }
 svg:not(article > svg) { fill: currentColor; flex-shrink: 0; }
 .install, .actions, .row, .catalog, nav {
@@ -74,7 +76,7 @@ svg:not(article > svg) { fill: currentColor; flex-shrink: 0; }
 }
 label { color: var(--muted); font-size: .875rem; }
 .urlLabel { flex: 1 1 18rem; }
-input, .primary, .actions a, button.vpm {
+input, .primary, .actions a {
   padding: .55rem .9rem;
   min-height: 44px;
   border-radius: 8px;
@@ -88,7 +90,7 @@ input, .primary, .actions a, button.vpm {
 input { font-weight: 400; max-width: 100%; }
 input[readonly] { display: block; width: 100%; margin-top: .25rem; }
 input::placeholder { color: var(--muted); }
-.primary, .actions a, button.vpm, nav a {
+.primary, .actions a, nav a {
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -98,7 +100,7 @@ input::placeholder { color: var(--muted); }
 }
 .primary { background: var(--accent); color: var(--accent-fg); border-color: transparent; }
 .primary:hover { background: var(--accent-hover); }
-.actions a:hover, button.vpm:hover { background: var(--fill-hover); }
+.actions a:hover { background: var(--fill-hover); }
 section { margin-top: 2.25rem; }
 .featured {
   display: grid;
@@ -130,35 +132,26 @@ article > svg {
 article small { position: absolute; top: 1.2rem; right: 1.4rem; }
 article p { max-width: 38ch; margin: .5rem auto 0; }
 article .actions { justify-content: center; margin-top: auto; }
-article .actions :is(a,button) {
+article .actions a {
   font-weight: 850;
   font-size: .95rem;
   border-radius: 13px;
   box-shadow: 0 3px #211919;
   padding: .6rem 1rem;
-}
-article .actions a {
   color: var(--fg);
   border-color: var(--border);
   background: #473937;
 }
-article .actions button.vpm {
+article .actions a.vpm {
   color: #31233e;
   background: #e6d9ff;
   border-color: #faf3ff;
 }
-article .actions :is(a,button):hover { filter: brightness(1.12); text-decoration: underline; }
-article .actions :is(a,button):active { box-shadow: inset 0 2px #21191944; }
+article .actions a:hover { filter: brightness(1.12); text-decoration: underline; }
+article .actions a:active { box-shadow: inset 0 2px #21191944; }
 .catalog, .row { justify-content: space-between; }
 .catalog { margin-bottom: 1rem; }
 .catalog input { margin-left: .35rem; }
-details { padding: 0 1rem; background: var(--surface); border: 1px solid var(--line); }
-details:first-of-type { border-radius: 14px 14px 0 0; }
-details:last-of-type { border-radius: 0 0 14px 14px; }
-details + details { border-top: 0; }
-summary { padding: .9rem 0; font-weight: 600; }
-summary::marker { color: #c6b4ff; }
-details .actions { margin: 1rem 0; }
 dialog > div { padding: 1.25rem; }
 dialog .row { flex-wrap: nowrap; }
 dialog p, dialog .install { margin: 1rem 0; }
@@ -170,8 +163,8 @@ nav { justify-content: center; gap: 1.5rem; margin-top: 1rem; }
   body { margin-top: 1rem; }
   .urlLabel { flex-basis: 100%; }
   .catalog label, .catalog input { display: block; width: 100%; margin: .25rem 0 0; }
-  .actions a, button.vpm { padding-inline: .5rem; }
+  .actions a { padding-inline: .5rem; }
   .install { gap: .3rem; }
-  article .actions :is(a,button) { padding-inline: .6rem; }
+  article .actions a { padding-inline: .6rem; }
   article small { position: static; }
 }

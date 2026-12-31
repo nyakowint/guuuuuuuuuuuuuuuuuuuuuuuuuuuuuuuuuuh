@@ -1,20 +1,13 @@
-const dialog = (id: string) => document.querySelector<HTMLDialogElement>(id)!;
+const instructions = document.querySelector<HTMLDialogElement>("#instructions")!;
+document.querySelector("#help")!.addEventListener("click", () => instructions.showModal());
 
-document.querySelector("#help")!.addEventListener("click", () => dialog("#instructions").showModal());
-document.querySelectorAll<HTMLButtonElement>(".vpm").forEach(button => {
-  button.addEventListener("click", () => {
-    document.querySelector("#selected")!.textContent = button.dataset.name!;
-    dialog("#vpm").showModal();
-  });
-});
-
-const rows = document.querySelectorAll<HTMLDetailsElement>("details[data-package-id]");
+const rows = document.querySelectorAll<HTMLElement>("[data-package-id]");
 document.querySelector<HTMLInputElement>("#searchInput")!.addEventListener("input", event => {
   const query = (event.currentTarget as HTMLInputElement).value.trim().toLowerCase();
   let matches = 0;
   for (const row of rows) {
-    const { packageName, packageId } = row.dataset;
-    row.hidden = ![packageName, packageId].some(value => value?.toLowerCase().includes(query));
+    const { packageName, packageId, tags } = row.dataset;
+    row.hidden = ![packageName, packageId, tags].some(value => value?.toLowerCase().includes(query));
     if (!row.hidden) matches++;
   }
   document.querySelector<HTMLElement>("#empty")!.hidden = matches > 0;

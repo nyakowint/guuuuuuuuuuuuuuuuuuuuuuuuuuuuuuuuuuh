@@ -25,7 +25,9 @@ interface Props {
 <style>
   dialog {
     width: min(640px, calc(100vw - 2rem));
-    max-height: 90vh;
+    max-height: 90dvh;
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: 0;
     color: var(--fg);
     background: var(--surface-raised);
